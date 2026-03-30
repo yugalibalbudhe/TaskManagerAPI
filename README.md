@@ -6,6 +6,16 @@ A production-structured **Task Management REST API** built with ASP.NET Core 8, 
 
 ---
 
+## 📸 Screenshots
+
+### API Endpoints Overview
+![Swagger UI Overview](assets/swagger-overview.png)
+
+### User Registration Response
+![Register Response](assets/swagger-register.png)
+
+---
+
 ## 🛠️ Tech Stack
 
 | Layer | Technology |
@@ -27,7 +37,7 @@ TaskManagerAPI/
 ├── Services/           # Business logic with interfaces
 ├── Data/               # EF Core DbContext + entity configuration
 ├── Models/             # Database entities (User, TaskItem, Project)
-├── DTOs/               # Request/response shapes (never expose entities directly)
+├── DTOs/               # Request/response shapes
 ├── Helpers/            # JWT token generation
 ├── Middleware/         # Global exception handler
 └── Tests/              # 21 xUnit tests
@@ -140,7 +150,7 @@ Passed! - 21 tests passed
 
 ## 🔧 Configuration
 
-Edit `appsettings.json` to change JWT settings:
+Edit `appsettings.json`:
 
 ```json
 {
@@ -166,9 +176,23 @@ Edit `appsettings.json` to change JWT settings:
 ```json
 POST /api/auth/register
 {
-  "username": "alice",
-  "email": "alice@example.com",
-  "password": "SecurePass123!"
+  "username": "neha",
+  "email": "neha@example.com",
+  "password": "Password123!"
+}
+```
+
+Response:
+```json
+{
+  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+  "user": {
+    "id": 1,
+    "username": "neha",
+    "email": "neha@example.com",
+    "role": "User",
+    "createdAt": "2026-03-30T20:02:03Z"
+  }
 }
 ```
 
@@ -178,12 +202,12 @@ POST /api/tasks
 Authorization: Bearer <token>
 
 {
-  "title": "Implement dark mode",
-  "description": "Add toggle in settings",
+  "title": "Build the REST API",
+  "description": "Complete all 7 steps",
   "priority": "High",
   "dueDate": "2025-12-31T00:00:00Z",
   "projectId": 1,
-  "tags": ["frontend", "ui"]
+  "tags": ["learning", "backend"]
 }
 ```
 
@@ -223,13 +247,13 @@ GET /api/tasks/stats
 
 ## 🎯 Key Design Decisions
 
-**Soft deletes** — Tasks and Projects set `IsDeleted = true` instead of being removed. EF Core global query filters (`HasQueryFilter`) hide them from all queries automatically — zero risk of forgetting a WHERE clause.
+**Soft deletes** — Tasks and Projects set `IsDeleted = true` instead of being removed. EF Core global query filters (`HasQueryFilter`) hide them from all queries automatically.
 
-**Role-based data isolation** — enforced at the service layer, not the controller. Admin sees everything; User sees only their own records.
+**Role-based data isolation** — enforced at the service layer. Admin sees all records; User sees only their own.
 
-**LINQ deferred execution** — queries are built up as `IQueryable<T>` with chained `.Where()`, `.OrderBy()`, `.Skip()`, `.Take()` calls. A single SQL query is generated and executed only when `ToListAsync()` is called.
+**LINQ deferred execution** — queries are built as `IQueryable<T>` and a single SQL query executes only when `ToListAsync()` is called.
 
-**Enum as string** — task status and priority stored as `"Todo"`, `"High"` etc. rather than integers, making the database human-readable.
+**Enum as string** — task status and priority stored as `"Todo"`, `"High"` etc. making the database human-readable.
 
 ---
 
